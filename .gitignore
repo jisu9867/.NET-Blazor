@@ -1,0 +1,37 @@
+# Build Folders
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+
+# Visual Studio Code
+.vscode/
+
+# NuGet
+*.nupkg
+packages/
+
+# Dotnet publish
+publish/
+
+# Logs
+*.log
+
+# Test results
+TestResults/
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# OneDrive / temp
+~$*
