@@ -1,49 +1,50 @@
 ﻿@page "/"
-@using Models
+@inject GamesClient Client; // 생성자? new()
 
 <PageTitle>Game Catalog</PageTitle>
 
-<table class="table table-striped table-bordered table-hover mt-4">
-    <thead class="table-dark">
-        <tr>
-            <th>Id</th>
-            <th>Name</th>
-            <th>Genre</th>
-            <th class="text-end">Price</th>
-            <th>Release Data</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var game in games)
-        {
+<div class = "mt-2">
+    <a class="btn btn-primary" href="/editgame">Add New Game</a>
+</div>
+
+@if(games is null) 
+{
+    <p><em>Loading...</em></p>
+}
+
+else 
+{
+    <table class="table table-striped table-bordered table-hover mt-4">
+        <thead class="table-dark">
             <tr>
-                <td>@game.Id</td>
-                <td>@game.Name</td>
-                <td>@game.Genre</td>
-                <td class="text-end">@game.Price.ToString("C2")</td>
-                <td>@game.ReleaseDate</td>
+                <th>Id</th>
+                <th>Name</th>       
+                <th>Genre</th>
+                <th class="text-end">Price</th>
+                <th>Release Data</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var game in games)
+            {
+                <tr>
+                    <td>@game.Id</td>
+                    <td>@game.Name</td>
+                    <td>@game.Genre</td>
+                    <td class="text-end">@game.Price.ToString("C2")</td>
+                    <td>@game.ReleaseDate</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
 
 @code {
-    private GameSummary[] games = 
-    [
-        new GameSummary { Id = 1, 
-                          Name = "Adventure Quest", 
-                          Genre = "Adventure", 
-                          Price = 29.99M, 
-                          ReleaseDate = new DateOnly(2022, 5, 15) },
-        new GameSummary { Id = 2, 
-                          Name = "Racing Pro", 
-                          Genre = "Racing", 
-                          Price = 49.99M, 
-                          ReleaseDate = new DateOnly(2021, 11, 20) },
-        new GameSummary { Id = 3, 
-                          Name = "Puzzle Master", 
-                          Genre = "Puzzle", 
-                          Price = 19.99M, 
-                          ReleaseDate = new DateOnly(2023, 2, 10) }
-    ];
+    private GameSummary[]? games;
+    
+    protected override void OnInitialized()
+    {
+        games = Client.GetGames();
+    }
 }
