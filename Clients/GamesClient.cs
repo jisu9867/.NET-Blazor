@@ -42,4 +42,23 @@ public class GamesClient
 
         games.Add(gameSummary);
     }
+
+    public GameDetails GetGame(int id)
+    {
+        var gameSummary = games.Single(game => game.Id == id);
+        ArgumentNullException.ThrowIfNull(gameSummary);
+        var genre = genres.Single(genre => string.Equals(
+            genre.Name, 
+            gameSummary.Genre, 
+            StringComparison.OrdinalIgnoreCase));
+
+        return new GameDetails
+        {
+            Id = gameSummary.Id,
+            Name = gameSummary.Name,
+            GenreId = genre.Id.ToString(),
+            Price = gameSummary.Price,
+            ReleaseDate = gameSummary.ReleaseDate
+        };
+    }
 }
