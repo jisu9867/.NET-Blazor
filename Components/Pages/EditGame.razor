@@ -101,7 +101,16 @@ else
   private void HandleValidSubmit()
   {
     ArgumentNullException.ThrowIfNull(game);
-    GamesClient.AddGame(game);
+
+    if(Id is null) 
+    {
+      GamesClient.AddGame(game);
+    }
+    else 
+    {
+      game.Id = Id.Value;
+      GamesClient.UpdateGame(game);
+    }
     NavigationManager.NavigateTo("/");
   }
 }

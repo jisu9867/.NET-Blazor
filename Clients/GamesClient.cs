@@ -29,8 +29,7 @@ public class GamesClient
 
     public void AddGame(GameDetails newGame)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(newGame.GenreId);
-        var genre = genres.Single(genre => genre.Id == int.Parse(newGame.GenreId));
+        Genre genre = GetGenreById(newGame.GenreId);
         var gameSummary = new GameSummary
         {
             Id = games.Count + 1,
@@ -43,13 +42,14 @@ public class GamesClient
         games.Add(gameSummary);
     }
 
+    
+
     public GameDetails GetGame(int id)
     {
-        var gameSummary = games.Single(game => game.Id == id);
-        ArgumentNullException.ThrowIfNull(gameSummary);
+        GameSummary gameSummary = GetGameSummaryById(id);
         var genre = genres.Single(genre => string.Equals(
-            genre.Name, 
-            gameSummary.Genre, 
+            genre.Name,
+            gameSummary.Genre,
             StringComparison.OrdinalIgnoreCase));
 
         return new GameDetails
@@ -61,4 +61,35 @@ public class GamesClient
             ReleaseDate = gameSummary.ReleaseDate
         };
     }
+
+    public void UpdateGame(GameDetails updatedGame)
+    {
+        Genre genre = GetGenreById(updatedGame.GenreId);
+        GameSummary existingGame = GetGameSummaryById(updatedGame.Id);
+
+        existingGame.Name = updatedGame.Name;
+        existingGame.Genre = genre.Name;
+        existingGame.Price = updatedGame.Price;
+        existingGame.ReleaseDate = updatedGame.ReleaseDate;
+    }
+
+    public void DeleteGame(int id)
+    {
+        GameSummary gameSummary = GetGameSummaryById(id);
+        games.Remove(gameSummary);
+    }
+
+    private GameSummary GetGameSummaryById(int id)
+    {
+        var gameSummary = games.Single(game => game.Id == id);
+        ArgumentNullException.ThrowIfNull(gameSummary);
+        return gameSummary;
+    }
+
+    private Genre GetGenreById(string? id)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        return genres.Single(genre => genre.Id == int.Parse(id));
+    }
+
 }
