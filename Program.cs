@@ -4,9 +4,17 @@ using Blazor.Components;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddRazorComponents();
-builder.Services.AddSingleton<GamesClient>();
-builder.Services.AddSingleton<GenresClient>();
+builder.Services.AddRazorComponents()
+                .AddInteractiveServerComponents();
+
+var gameStroreApiUrl = builder.Configuration["GameStoreApiUrl"] ??
+    throw new Exception("GameStoreApiUrl is not configured in appsettings.json");
+
+// Dependancy Injection
+builder.Services.AddHttpClient<GamesClient>(client => client.BaseAddress = new Uri(gameStroreApiUrl));
+builder.Services.AddHttpClient<GenresClient>(client => client.BaseAddress = new Uri(gameStroreApiUrl));
+//builder.Services.AddSingleton<GamesClient>();
+//builder.Services.AddSingleton<GenresClient>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -22,6 +30,6 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseAntiforgery();
 
 app.MapStaticAssets();
-app.MapRazorComponents<App>();
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 app.Run();

@@ -3,93 +3,21 @@ using Blazor.Models;
 
 namespace Blazor.Clients;
 
-public class GamesClient
+public class GamesClient(HttpClient httpClient)
 {
-    private readonly List<GameSummary> games = 
-    [
-        new GameSummary { Id = 1, 
-                          Name = "Adventure Quest", 
-                          Genre = "Adventure", 
-                          Price = 29.99M, 
-                          ReleaseDate = new DateOnly(2022, 5, 15) },
-        new GameSummary { Id = 2, 
-                          Name = "Racing Pro", 
-                          Genre = "Racing", 
-                          Price = 49.99M, 
-                          ReleaseDate = new DateOnly(2021, 11, 20) },
-        new GameSummary { Id = 3, 
-                          Name = "Puzzle Master", 
-                          Genre = "Puzzle", 
-                          Price = 19.99M, 
-                          ReleaseDate = new DateOnly(2023, 2, 10) }
-    ];
+    public async Task<GameSummary[]> GetGamesAsync() 
+        => await httpClient.GetFromJsonAsync<GameSummary[]>("games") ?? [];
 
-    private readonly Genre[] genres = new GenresClient().GetGenres();
-    public GameSummary[] GetGames() => [.. games];
+    public async Task AddGameAsync(GameDetails newGame)
+        => await httpClient.PostAsJsonAsync("games", newGame);
 
-    public void AddGame(GameDetails newGame)
-    {
-        Genre genre = GetGenreById(newGame.GenreId);
-        var gameSummary = new GameSummary
-        {
-            Id = games.Count + 1,
-            Name = newGame.Name,
-            Genre = genre.Name,
-            Price = newGame.Price,
-            ReleaseDate = newGame.ReleaseDate
-        };
+    public async Task<GameDetails> GetGameAsync(int id)
+    => await httpClient.GetFromJsonAsync<GameDetails>($"games/{id}") 
+        ?? throw new Exception($"Game with id {id} not found.");
 
-        games.Add(gameSummary);
-    }
-
-    
-
-    public GameDetails GetGame(int id)
-    {
-        GameSummary gameSummary = GetGameSummaryById(id);
-        var genre = genres.Single(genre => string.Equals(
-            genre.Name,
-            gameSummary.Genre,
-            StringComparison.OrdinalIgnoreCase));
-
-        return new GameDetails
-        {
-            Id = gameSummary.Id,
-            Name = gameSummary.Name,
-            GenreId = genre.Id.ToString(),
-            Price = gameSummary.Price,
-            ReleaseDate = gameSummary.ReleaseDate
-        };
-    }
-
-    public void UpdateGame(GameDetails updatedGame)
-    {
-        Genre genre = GetGenreById(updatedGame.GenreId);
-        GameSummary existingGame = GetGameSummaryById(updatedGame.Id);
-
-        existingGame.Name = updatedGame.Name;
-        existingGame.Genre = genre.Name;
-        existingGame.Price = updatedGame.Price;
-        existingGame.ReleaseDate = updatedGame.ReleaseDate;
-    }
-
-    public void DeleteGame(int id)
-    {
-        GameSummary gameSummary = GetGameSummaryById(id);
-        games.Remove(gameSummary);
-    }
-
-    private GameSummary GetGameSummaryById(int id)
-    {
-        var gameSummary = games.Single(game => game.Id == id);
-        ArgumentNullException.ThrowIfNull(gameSummary);
-        return gameSummary;
-    }
-
-    private Genre GetGenreById(string? id)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        return genres.Single(genre => genre.Id == int.Parse(id));
-    }
-
+    public async Task UpdateGameAsync(GameDetails updatedGame)
+        => await httpClient.PutAsJsonAsync($"games/{updatedGame.Id}", updatedGame);
+        
+    public async Task DeleteGameAsync(int id)
+        => await httpClient.DeleteAsync($"games/{id}");
 }

@@ -1,6 +1,8 @@
 ﻿@inject GamesClient Client
 @inject NavigationManager NavigationManager
 
+@rendermode InteractiveServer
+
 
 <div class="modal fade" id="@getModalId(Game)" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog">
@@ -14,7 +16,7 @@
         <button type="button" 
                 class="btn btn-primary" 
                 data-bs-dismiss="modal"
-                @onclick="@Confirm">Delete</button>
+                @onclick="@ConfirmAsync">Delete</button>
       </div>
     </div>
   </div>
@@ -36,9 +38,9 @@
         return $"deleteModal-{game.Id}";
     }
 
-    private void Confirm()
+    private async Task ConfirmAsync()
     {
-        Client.DeleteGame(Game!.Id);
+        await Client.DeleteGameAsync(Game!.Id);
         NavigationManager.Refresh();
     }
 }
